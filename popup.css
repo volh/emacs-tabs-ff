@@ -8,8 +8,8 @@
   --text-secondary: #6c757d;
   --text-accent: #495057;
   --border-color: #dee2e6;
-  --highlight-bg: #ffc107;
-  --highlight-text: #212529;
+  --highlight-bg: rgba(52, 58, 64, 0.08);
+  --highlight-text: inherit;
 }
 
 /* Dark theme */
@@ -22,8 +22,8 @@
   --text-secondary: #858585;
   --text-accent: #569cd6;
   --border-color: #2d2d30;
-  --highlight-bg: #e6cc00;
-  --highlight-text: #1a1a1a;
+  --highlight-bg: rgba(212, 212, 212, 0.1);
+  --highlight-text: inherit;
 }
 
 /* System theme (auto-detect) */
@@ -37,8 +37,8 @@
     --text-secondary: #858585;
     --text-accent: #569cd6;
     --border-color: #2d2d30;
-    --highlight-bg: #e6cc00;
-    --highlight-text: #1a1a1a;
+    --highlight-bg: rgba(212, 212, 212, 0.1);
+    --highlight-text: inherit;
   }
 }
 
@@ -133,7 +133,6 @@ body {
 .highlight {
   background: var(--highlight-bg);
   color: var(--highlight-text);
-  font-weight: 500;
-  border-radius: 2px;
-  padding: 0 1px;
+  font-weight: inherit;
+  border-radius: 1px;
 }

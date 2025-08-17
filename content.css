@@ -1,0 +1,150 @@
+:root {
+  /* Light theme (default) */
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #e9ecef;
+  --bg-hover: #dee2e6;
+  --bg-selected: #adb5bd;
+  --text-primary: #343a40;
+  --text-secondary: #6c757d;
+  --text-accent: #495057;
+  --border-color: #dee2e6;
+  --highlight-bg: rgba(52, 58, 64, 0.08);
+  --highlight-text: inherit;
+}
+
+/* Dark theme */
+[data-theme="dark"] {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #2d2d30;
+  --bg-hover: #3e3e42;
+  --bg-selected: #404040;
+  --text-primary: #d4d4d4;
+  --text-secondary: #858585;
+  --text-accent: #569cd6;
+  --border-color: #2d2d30;
+  --highlight-bg: rgba(212, 212, 212, 0.1);
+  --highlight-text: inherit;
+}
+
+/* System theme (auto-detect) */
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d30;
+    --bg-hover: #3e3e42;
+    --bg-selected: #404040;
+    --text-primary: #d4d4d4;
+    --text-secondary: #858585;
+    --text-accent: #569cd6;
+    --border-color: #2d2d30;
+    --highlight-bg: rgba(212, 212, 212, 0.1);
+    --highlight-text: inherit;
+  }
+}
+
+#emacs-tab-switcher-overlay {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999999;
+  width: 600px;
+  max-height: 500px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+  display: none;
+}
+
+#emacs-tab-switcher-overlay.visible {
+  display: flex;
+  flex-direction: column;
+}
+
+#emacs-tab-switcher-search {
+  padding: 12px;
+  font-size: 14px;
+  border: none;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  outline: none;
+  border-radius: 8px 8px 0 0;
+}
+
+#emacs-tab-switcher-search::placeholder {
+  color: var(--text-secondary);
+}
+
+#emacs-tab-switcher-list {
+  overflow-y: auto;
+  max-height: 450px;
+}
+
+.emacs-tab-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  transition: background 0.1s;
+}
+
+.emacs-tab-item:hover {
+  background: var(--bg-hover);
+}
+
+.emacs-tab-item.selected {
+  background: var(--bg-selected);
+}
+
+.emacs-tab-item:last-child {
+  border-radius: 0 0 8px 8px;
+}
+
+.emacs-tab-item .favicon {
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.emacs-tab-item .tab-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.emacs-tab-item .tab-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
+}
+
+.emacs-tab-item .tab-url {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.emacs-tab-item .tab-window {
+  font-size: 10px;
+  color: var(--text-accent);
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+.emacs-highlight {
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
+  font-weight: inherit;
+  border-radius: 1px;
+}

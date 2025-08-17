@@ -50,6 +50,9 @@ body {
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
   background: var(--bg-primary);
   color: var(--text-primary);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border-color);
 }
 
 #tab-switcher {
@@ -66,6 +69,7 @@ body {
   color: var(--text-primary);
   font-family: inherit;
   outline: none;
+  border-radius: 8px 8px 0 0;
 }
 
 #search-input::placeholder {
@@ -75,6 +79,7 @@ body {
 #tab-list {
   overflow-y: auto;
   max-height: 450px;
+  border-radius: 0 0 8px 8px;
 }
 
 .tab-item {
@@ -84,6 +89,11 @@ body {
   display: flex;
   align-items: center;
   transition: background 0.1s;
+}
+
+.tab-item:last-child {
+  border-bottom: none;
+  border-radius: 0 0 8px 8px;
 }
 
 .tab-item:hover {

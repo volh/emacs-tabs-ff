@@ -21,11 +21,12 @@ browser.runtime.onInstalled.addListener(async () => {
   if (!settings.settings) {
     await browser.storage.local.set({
       settings: {
-        shortcut: 'Alt+X',
+        shortcut: 'Ctrl+.',
         fuzzyThreshold: 0.3,
         maxResults: 50,
         showUrls: true,
-        showWindowNumbers: true
+        showWindowNumbers: true,
+        theme: 'light'
       }
     });
   }

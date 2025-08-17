@@ -44,9 +44,6 @@
 
 #emacs-tab-switcher-overlay {
   position: fixed;
-  top: 60px;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 999999;
   width: 600px;
   max-height: 500px;
@@ -58,6 +55,45 @@
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
   font-size: 14px;
   display: none;
+}
+
+/* Placement variants */
+#emacs-tab-switcher-overlay.top-center {
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#emacs-tab-switcher-overlay.top-left {
+  top: 60px;
+  left: 60px;
+}
+
+#emacs-tab-switcher-overlay.top-right {
+  top: 60px;
+  right: 60px;
+}
+
+#emacs-tab-switcher-overlay.center-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+#emacs-tab-switcher-overlay.bottom-center {
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#emacs-tab-switcher-overlay.bottom-left {
+  bottom: 60px;
+  left: 60px;
+}
+
+#emacs-tab-switcher-overlay.bottom-right {
+  bottom: 60px;
+  right: 60px;
 }
 
 #emacs-tab-switcher-overlay.visible {

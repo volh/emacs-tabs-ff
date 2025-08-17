@@ -1,11 +1,28 @@
 // Avoid conflicts if already injected
 (function() {
   if (window.emacsTabSwitcherLoaded) {
-    console.log('Emacs tab switcher already loaded, skipping');
+    // Try to toggle existing instance
+    if (window.toggleExistingTabSwitcher) {
+      window.toggleExistingTabSwitcher();
+    }
     return;
   }
   window.emacsTabSwitcherLoaded = true;
-  console.log('Emacs tab switcher content script loaded');
+  
+  // Add message listener immediately
+  browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.action === 'toggleTabSwitcher') {
+      try {
+        if (isOverlayVisible) {
+          hideOverlay();
+        } else {
+          showOverlay();
+        }
+      } catch (error) {
+        // Error handling
+      }
+    }
+  });
 
 let allTabs = [];
 let filteredTabs = [];
@@ -16,8 +33,10 @@ let isOverlayVisible = false;
 
 // Create overlay HTML
 function createOverlay() {
-  if (document.getElementById('emacs-tab-switcher-overlay')) {
-    return;
+  // Remove any existing overlay first
+  const existing = document.getElementById('emacs-tab-switcher-overlay');
+  if (existing) {
+    existing.remove();
   }
 
   const overlay = document.createElement('div');
@@ -184,7 +203,6 @@ function filterTabs(query) {
       filteredTabs = results;
     } else {
       // Use simple search fallback
-      console.log('Using simple search fallback');
       filteredTabs = simpleSearch(allTabs, query);
     }
   }
@@ -201,36 +219,60 @@ async function switchToTab(tabId) {
   hideOverlay();
 }
 
-async function applyTheme() {
+async function applySettings() {
   const result = await browser.storage.local.get('settings');
-  const settings = result.settings || { theme: 'light' };
+  const settings = result.settings || { 
+    theme: 'light', 
+    placement: 'top-center',
+    keybinding: 'Ctrl+Period',
+    maxItems: 20
+  };
+  
   document.documentElement.setAttribute('data-theme', settings.theme);
+  
+  // Apply placement
+  const overlay = document.getElementById('emacs-tab-switcher-overlay');
+  if (overlay) {
+    overlay.className = 'visible ' + settings.placement;
+  }
+  
+  return settings;
 }
+
+// Expose toggle function globally
+window.toggleExistingTabSwitcher = function() {
+  if (isOverlayVisible) {
+    hideOverlay();
+  } else {
+    showOverlay();
+  }
+};
 
 async function showOverlay() {
   if (isOverlayVisible) return;
   
   createOverlay();
-  await applyTheme();
+  const settings = await applySettings();
   
   // Get tabs from background script
   const response = await browser.runtime.sendMessage({ action: 'getAllTabs' });
   allTabs = response.tabs;
   lastAccessTimes = response.lastAccessTimes;
-  filteredTabs = allTabs;
+  
+  // Apply max items limit
+  const limitedTabs = allTabs.slice(0, settings.maxItems);
+  filteredTabs = limitedTabs;
   
   // Initialize Fuse.js for fuzzy search if available
   if (typeof Fuse !== 'undefined') {
-    console.log('Initializing Fuse.js');
-    fuse = new Fuse(allTabs, {
+    fuse = new Fuse(limitedTabs, {
       keys: ['title', 'url'],
-      threshold: 0.3,
+      threshold: settings.fuzzyThreshold || 0.3,
       includeMatches: true,
       ignoreLocation: true,
       useExtendedSearch: false
     });
   } else {
-    console.log('Fuse.js not available, will use simple search');
     fuse = null;
   }
   
@@ -240,7 +282,7 @@ async function showOverlay() {
   const overlay = document.getElementById('emacs-tab-switcher-overlay');
   const searchInput = document.getElementById('emacs-tab-switcher-search');
   
-  overlay.classList.add('visible');
+  overlay.className = 'visible ' + settings.placement;
   searchInput.value = '';
   searchInput.focus();
   
@@ -255,22 +297,50 @@ function hideOverlay() {
   isOverlayVisible = false;
 }
 
-// Listen for messages from background script
-browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  console.log('Content script received message:', message);
-  if (message.action === 'toggleTabSwitcher') {
-    console.log('Toggling tab switcher, currently visible:', isOverlayVisible);
-    if (isOverlayVisible) {
-      hideOverlay();
-    } else {
-      showOverlay();
-    }
-  }
-});
+// Message listener is now at the top of the script
+
+// Cache settings to avoid async calls on every keypress
+let cachedSettings = { keybinding: 'Ctrl+Period' };
+
+// Update cached settings when they change
+async function updateCachedSettings() {
+  const result = await browser.storage.local.get('settings');
+  cachedSettings = result.settings || { keybinding: 'Ctrl+Period' };
+}
+
+// Initialize cached settings
+updateCachedSettings();
 
 // Global keyboard shortcut listener
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.key === '.') {
+  // Use cached settings to avoid async delay
+  const settings = cachedSettings;
+  
+  // Parse the keybinding
+  const parts = settings.keybinding.split('+');
+  const needsCtrl = parts.includes('Ctrl');
+  const needsAlt = parts.includes('Alt');
+  const needsShift = parts.includes('Shift');
+  const needsMeta = parts.includes('Meta');
+  const keyPart = parts[parts.length - 1];
+  
+  // Convert key names back to event.key values
+  let targetKey = keyPart;
+  if (keyPart === 'Period') targetKey = '.';
+  else if (keyPart === 'Space') targetKey = ' ';
+  else if (keyPart === 'Backtick') targetKey = '`';
+  else if (keyPart === 'Semicolon') targetKey = ';';
+  
+  // Check if current key combination matches
+  const matches = (
+    e.ctrlKey === needsCtrl &&
+    e.altKey === needsAlt &&
+    e.shiftKey === needsShift &&
+    e.metaKey === needsMeta &&
+    e.key === targetKey
+  );
+  
+  if (matches) {
     e.preventDefault();
     if (isOverlayVisible) {
       hideOverlay();

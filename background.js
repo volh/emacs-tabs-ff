@@ -16,42 +16,38 @@ browser.tabs.onRemoved.addListener(async (tabId) => {
 
 // Handle browser action click and keyboard shortcut
 async function toggleTabSwitcher(tab) {
-  console.log('toggleTabSwitcher called for tab:', tab.id, tab.url);
   try {
     // Inject CSS and JS into the active tab
-    console.log('Injecting CSS...');
     await browser.tabs.insertCSS(tab.id, { file: "content.css" });
-    
-    console.log('Injecting content.js...');
     await browser.tabs.executeScript(tab.id, { file: "content.js" });
     
     // Try to inject fuse.js - if it fails, content script will use simple search
     try {
-      console.log('Injecting fuse.min.js...');
       await browser.tabs.executeScript(tab.id, { file: "fuse.min.js" });
-      console.log('Fuse.js injected successfully');
     } catch (fuseError) {
-      console.warn('Fuse.js injection failed, using simple search:', fuseError);
+      // Silently fall back to simple search
     }
     
-    console.log('Sending toggle message...');
-    // Send message to toggle the switcher
-    await browser.tabs.sendMessage(tab.id, { action: 'toggleTabSwitcher' });
-    console.log('Toggle message sent successfully');
+    // Wait a bit for content script to initialize
+    setTimeout(async () => {
+      try {
+        await browser.tabs.sendMessage(tab.id, { action: 'toggleTabSwitcher' });
+      } catch (msgError) {
+        // Content script may not be ready yet
+      }
+    }, 100);
   } catch (error) {
-    console.error('Failed to inject content script:', error);
+    // Extension cannot run on this page
   }
 }
 
 // Handle browser action click
 browser.browserAction.onClicked.addListener(async (tab) => {
-  console.log('Browser action clicked');
   await toggleTabSwitcher(tab);
 });
 
 // Handle keyboard shortcut
 browser.commands.onCommand.addListener(async (command) => {
-  console.log('Command received:', command);
   if (command === "_execute_browser_action") {
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     if (tabs[0]) {
@@ -122,10 +118,12 @@ browser.runtime.onInstalled.addListener(async () => {
       settings: {
         shortcut: 'Ctrl+.',
         fuzzyThreshold: 0.3,
-        maxResults: 50,
         showUrls: true,
         showWindowNumbers: true,
-        theme: 'light'
+        theme: 'light',
+        placement: 'top-center',
+        keybinding: 'Ctrl+Period',
+        maxItems: 20
       }
     });
   }

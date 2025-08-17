@@ -132,7 +132,14 @@ function filterTabs(query) {
   renderTabs();
 }
 
+async function applyTheme() {
+  const storage = await browser.storage.local.get('settings');
+  const settings = storage.settings || { theme: 'light' };
+  document.documentElement.setAttribute('data-theme', settings.theme);
+}
+
 async function init() {
+  await applyTheme();
   allTabs = await getAllTabs();
   filteredTabs = allTabs;
   
@@ -148,6 +155,7 @@ async function init() {
   renderTabs();
   
   const searchInput = document.getElementById('search-input');
+  searchInput.focus();
   
   searchInput.addEventListener('input', (e) => {
     filterTabs(e.target.value);

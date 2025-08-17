@@ -4,13 +4,18 @@ async function loadSettings() {
   const settings = storage.settings || {
     fuzzyThreshold: 0.3,
     showUrls: true,
-    showWindowNumbers: true
+    showWindowNumbers: true,
+    theme: 'light'
   };
   
   document.getElementById('fuzzy-threshold').value = settings.fuzzyThreshold;
   document.getElementById('threshold-value').textContent = settings.fuzzyThreshold;
   document.getElementById('show-urls').checked = settings.showUrls;
   document.getElementById('show-window-numbers').checked = settings.showWindowNumbers;
+  document.getElementById('theme-select').value = settings.theme;
+  
+  // Apply theme to options page
+  document.documentElement.setAttribute('data-theme', settings.theme);
 }
 
 // Save settings
@@ -18,7 +23,8 @@ async function saveSettings() {
   const settings = {
     fuzzyThreshold: parseFloat(document.getElementById('fuzzy-threshold').value),
     showUrls: document.getElementById('show-urls').checked,
-    showWindowNumbers: document.getElementById('show-window-numbers').checked
+    showWindowNumbers: document.getElementById('show-window-numbers').checked,
+    theme: document.getElementById('theme-select').value
   };
   
   await browser.storage.local.set({ settings });
@@ -34,6 +40,11 @@ async function saveSettings() {
 // Update threshold value display
 document.getElementById('fuzzy-threshold').addEventListener('input', (e) => {
   document.getElementById('threshold-value').textContent = e.target.value;
+});
+
+// Live theme preview
+document.getElementById('theme-select').addEventListener('change', (e) => {
+  document.documentElement.setAttribute('data-theme', e.target.value);
 });
 
 // Save button

@@ -1,11 +1,55 @@
+:root {
+  /* Light theme (default) */
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #e9ecef;
+  --bg-hover: #dee2e6;
+  --bg-selected: #adb5bd;
+  --text-primary: #343a40;
+  --text-secondary: #6c757d;
+  --text-accent: #495057;
+  --border-color: #dee2e6;
+  --highlight-bg: #ffc107;
+  --highlight-text: #212529;
+}
+
+/* Dark theme */
+[data-theme="dark"] {
+  --bg-primary: #1a1a1a;
+  --bg-secondary: #2d2d30;
+  --bg-hover: #3e3e42;
+  --bg-selected: #404040;
+  --text-primary: #d4d4d4;
+  --text-secondary: #858585;
+  --text-accent: #569cd6;
+  --border-color: #2d2d30;
+  --highlight-bg: #e6cc00;
+  --highlight-text: #1a1a1a;
+}
+
+/* System theme (auto-detect) */
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d30;
+    --bg-hover: #3e3e42;
+    --bg-selected: #404040;
+    --text-primary: #d4d4d4;
+    --text-secondary: #858585;
+    --text-accent: #569cd6;
+    --border-color: #2d2d30;
+    --highlight-bg: #e6cc00;
+    --highlight-text: #1a1a1a;
+  }
+}
+
 body {
   width: 600px;
   max-height: 500px;
   margin: 0;
   padding: 0;
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  background: #1e1e1e;
-  color: #d4d4d4;
+  background: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 #tab-switcher {
@@ -18,14 +62,14 @@ body {
   padding: 12px;
   font-size: 14px;
   border: none;
-  background: #2d2d30;
-  color: #cccccc;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
   font-family: inherit;
   outline: none;
 }
 
 #search-input::placeholder {
-  color: #858585;
+  color: var(--text-secondary);
 }
 
 #tab-list {
@@ -36,18 +80,18 @@ body {
 .tab-item {
   padding: 8px 12px;
   cursor: pointer;
-  border-bottom: 1px solid #2d2d30;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   transition: background 0.1s;
 }
 
 .tab-item:hover {
-  background: #2d2d30;
+  background: var(--bg-hover);
 }
 
 .tab-item.selected {
-  background: #094771;
+  background: var(--bg-selected);
 }
 
 .tab-item .favicon {
@@ -67,12 +111,12 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #cccccc;
+  color: var(--text-primary);
 }
 
 .tab-item .tab-url {
   font-size: 11px;
-  color: #858585;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,13 +125,15 @@ body {
 
 .tab-item .tab-window {
   font-size: 10px;
-  color: #569cd6;
+  color: var(--text-accent);
   margin-left: 10px;
   flex-shrink: 0;
 }
 
 .highlight {
-  background: #ffd700;
-  color: #1e1e1e;
-  font-weight: bold;
+  background: var(--highlight-bg);
+  color: var(--highlight-text);
+  font-weight: 500;
+  border-radius: 2px;
+  padding: 0 1px;
 }

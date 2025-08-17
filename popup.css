@@ -1,0 +1,93 @@
+body {
+  width: 600px;
+  max-height: 500px;
+  margin: 0;
+  padding: 0;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+#tab-switcher {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#search-input {
+  padding: 12px;
+  font-size: 14px;
+  border: none;
+  background: #2d2d30;
+  color: #cccccc;
+  font-family: inherit;
+  outline: none;
+}
+
+#search-input::placeholder {
+  color: #858585;
+}
+
+#tab-list {
+  overflow-y: auto;
+  max-height: 450px;
+}
+
+.tab-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #2d2d30;
+  display: flex;
+  align-items: center;
+  transition: background 0.1s;
+}
+
+.tab-item:hover {
+  background: #2d2d30;
+}
+
+.tab-item.selected {
+  background: #094771;
+}
+
+.tab-item .favicon {
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+.tab-item .tab-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.tab-item .tab-title {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #cccccc;
+}
+
+.tab-item .tab-url {
+  font-size: 11px;
+  color: #858585;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.tab-item .tab-window {
+  font-size: 10px;
+  color: #569cd6;
+  margin-left: 10px;
+  flex-shrink: 0;
+}
+
+.highlight {
+  background: #ffd700;
+  color: #1e1e1e;
+  font-weight: bold;
+}

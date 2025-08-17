@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Emacs Tab Switcher Settings</h1>
+    
+    <div class="section">
+      <h2>Keyboard Shortcut</h2>
+      <p class="hint">Default: Alt+X (like M-x in Emacs)</p>
+      <p class="note">To change the keyboard shortcut, go to Firefox's Add-ons Manager → ⚙️ → Manage Extension Shortcuts</p>
+    </div>
+    
+    <div class="section">
+      <h2>Search Settings</h2>
+      <div class="option">
+        <label for="fuzzy-threshold">Fuzzy Search Sensitivity</label>
+        <input type="range" id="fuzzy-threshold" min="0" max="1" step="0.1" value="0.3">
+        <span id="threshold-value">0.3</span>
+        <p class="hint">Lower = stricter matching, Higher = fuzzier matching</p>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>Display Options</h2>
+      <div class="option">
+        <label>
+          <input type="checkbox" id="show-urls" checked>
+          Show URLs under tab titles
+        </label>
+      </div>
+      <div class="option">
+        <label>
+          <input type="checkbox" id="show-window-numbers" checked>
+          Show window numbers
+        </label>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>Hide Firefox Tab Bar</h2>
+      <p>To hide the native Firefox tab bar, you need to:</p>
+      <ol>
+        <li>Type <code>about:config</code> in the address bar</li>
+        <li>Search for <code>toolkit.legacyUserProfileCustomizations.stylesheets</code></li>
+        <li>Set it to <code>true</code></li>
+        <li>Create the userChrome.css file (see below)</li>
+      </ol>
+      <button id="copy-css">Copy userChrome.css content</button>
+      <div id="css-copied" class="hidden">Copied to clipboard!</div>
+    </div>
+    
+    <button id="save">Save Settings</button>
+    <div id="status" class="hidden">Settings saved!</div>
+  </div>
+  
+  <script src="options.js"></script>
+</body>
+</html>

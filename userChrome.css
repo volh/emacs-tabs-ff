@@ -1,0 +1,43 @@
+/* Hide Firefox Tab Bar - Add this to your Firefox Profile */
+/* Location: Firefox Profile Folder/chrome/userChrome.css */
+/* 
+ * To use this file:
+ * 1. Type about:config in Firefox address bar
+ * 2. Set toolkit.legacyUserProfileCustomizations.stylesheets to true
+ * 3. Find your Firefox profile folder (about:support → Profile Folder)
+ * 4. Create a "chrome" folder in your profile folder if it doesn't exist
+ * 5. Copy this file as userChrome.css into the chrome folder
+ * 6. Restart Firefox
+ */
+
+/* Hide main tab bar */
+#TabsToolbar {
+  visibility: collapse !important;
+}
+
+/* Hide sidebar header tabs */
+#sidebar-header {
+  visibility: collapse !important;
+}
+
+/* Optional: Adjust toolbar spacing after hiding tabs */
+#nav-bar {
+  margin-top: -2px !important;
+}
+
+/* Safety feature: Show tab bar on hover (uncomment if desired) */
+/* This allows emergency access to tabs if the extension fails */
+/*
+#navigator-toolbox:hover #TabsToolbar {
+  visibility: visible !important;
+  opacity: 0.9;
+}
+*/
+
+/* Alternative: Only show close/minimize/maximize buttons */
+/* Uncomment if you want to keep window controls visible */
+/*
+#TabsToolbar .titlebar-buttonbox-container {
+  visibility: visible !important;
+}
+*/

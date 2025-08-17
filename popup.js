@@ -179,6 +179,22 @@ async function init() {
         renderTabs();
         break;
         
+      case 'j':
+        if (e.ctrlKey) {
+          e.preventDefault();
+          selectedIndex = (selectedIndex + 1) % tabCount;
+          renderTabs();
+        }
+        break;
+        
+      case 'k':
+        if (e.ctrlKey) {
+          e.preventDefault();
+          selectedIndex = (selectedIndex - 1 + tabCount) % tabCount;
+          renderTabs();
+        }
+        break;
+        
       case 'Enter':
         e.preventDefault();
         if (filteredTabs[selectedIndex]) {

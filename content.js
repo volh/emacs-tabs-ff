@@ -170,7 +170,7 @@ function renderTabs() {
         <div class="tab-title">${titleHtml}</div>
         <div class="tab-url">${urlHtml}</div>
       </div>
-      <div class="tab-window">Window ${tab.windowId}</div>
+      <div class="tab-window">Window ${tab.windowNumber}</div>
     `;
     
     tabItem.addEventListener('click', () => switchToTab(tab.id));

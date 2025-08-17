@@ -66,6 +66,14 @@ browser.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     const currentTab = await browser.tabs.query({ active: true, currentWindow: true });
     const currentTabId = currentTab[0].id;
     
+    // Create a mapping of window IDs to user-friendly numbers
+    const uniqueWindowIds = [...new Set(tabs.map(tab => tab.windowId))];
+    uniqueWindowIds.sort(); // Sort for consistent numbering
+    const windowMapping = {};
+    uniqueWindowIds.forEach((windowId, index) => {
+      windowMapping[windowId] = index + 1;
+    });
+    
     // Sort by recency (last access time) and move current tab to end
     tabs.sort((a, b) => {
       if (a.id === currentTabId) return 1;
@@ -82,6 +90,7 @@ browser.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
       url: tab.url || '',
       favIconUrl: tab.favIconUrl || '',
       windowId: tab.windowId,
+      windowNumber: windowMapping[tab.windowId],
       active: tab.active
     }));
     

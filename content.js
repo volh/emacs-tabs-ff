@@ -1,3 +1,12 @@
+// Avoid conflicts if already injected
+(function() {
+  if (window.emacsTabSwitcherLoaded) {
+    console.log('Emacs tab switcher already loaded, skipping');
+    return;
+  }
+  window.emacsTabSwitcherLoaded = true;
+  console.log('Emacs tab switcher content script loaded');
+
 let allTabs = [];
 let filteredTabs = [];
 let selectedIndex = 0;
@@ -156,12 +165,28 @@ function renderTabs() {
   }
 }
 
+// Simple search fallback if Fuse.js isn't available
+function simpleSearch(tabs, query) {
+  const lowerQuery = query.toLowerCase();
+  return tabs.filter(tab => 
+    tab.title.toLowerCase().includes(lowerQuery) || 
+    tab.url.toLowerCase().includes(lowerQuery)
+  ).map(tab => ({ item: tab }));
+}
+
 function filterTabs(query) {
   if (!query) {
     filteredTabs = allTabs;
   } else {
-    const results = fuse.search(query);
-    filteredTabs = results;
+    if (typeof Fuse !== 'undefined' && fuse) {
+      // Use Fuse.js if available
+      const results = fuse.search(query);
+      filteredTabs = results;
+    } else {
+      // Use simple search fallback
+      console.log('Using simple search fallback');
+      filteredTabs = simpleSearch(allTabs, query);
+    }
   }
   selectedIndex = 0;
   renderTabs();
@@ -194,14 +219,20 @@ async function showOverlay() {
   lastAccessTimes = response.lastAccessTimes;
   filteredTabs = allTabs;
   
-  // Initialize Fuse.js for fuzzy search
-  fuse = new Fuse(allTabs, {
-    keys: ['title', 'url'],
-    threshold: 0.3,
-    includeMatches: true,
-    ignoreLocation: true,
-    useExtendedSearch: false
-  });
+  // Initialize Fuse.js for fuzzy search if available
+  if (typeof Fuse !== 'undefined') {
+    console.log('Initializing Fuse.js');
+    fuse = new Fuse(allTabs, {
+      keys: ['title', 'url'],
+      threshold: 0.3,
+      includeMatches: true,
+      ignoreLocation: true,
+      useExtendedSearch: false
+    });
+  } else {
+    console.log('Fuse.js not available, will use simple search');
+    fuse = null;
+  }
   
   selectedIndex = 0;
   renderTabs();
@@ -226,7 +257,9 @@ function hideOverlay() {
 
 // Listen for messages from background script
 browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  console.log('Content script received message:', message);
   if (message.action === 'toggleTabSwitcher') {
+    console.log('Toggling tab switcher, currently visible:', isOverlayVisible);
     if (isOverlayVisible) {
       hideOverlay();
     } else {
@@ -246,3 +279,5 @@ document.addEventListener('keydown', (e) => {
     }
   }
 });
+
+})(); // Close the IIFE wrapper

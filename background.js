@@ -1,9 +1,28 @@
+// Notify content scripts of cache invalidation
+async function notifyCacheInvalidation() {
+  try {
+    const tabs = await browser.tabs.query({});
+    for (const tab of tabs) {
+      try {
+        await browser.tabs.sendMessage(tab.id, { action: 'invalidateCache' });
+      } catch (error) {
+        // Content script may not be loaded on this tab
+      }
+    }
+  } catch (error) {
+    // Error querying tabs
+  }
+}
+
 // Track tab access times for recency sorting
 browser.tabs.onActivated.addListener(async (activeInfo) => {
   const storage = await browser.storage.local.get('lastAccessTimes');
   const lastAccessTimes = storage.lastAccessTimes || {};
   lastAccessTimes[activeInfo.tabId] = Date.now();
   await browser.storage.local.set({ lastAccessTimes });
+  
+  // Invalidate cache when tab order changes
+  notifyCacheInvalidation();
 });
 
 // Clean up stored times when tabs are closed
@@ -12,6 +31,21 @@ browser.tabs.onRemoved.addListener(async (tabId) => {
   const lastAccessTimes = storage.lastAccessTimes || {};
   delete lastAccessTimes[tabId];
   await browser.storage.local.set({ lastAccessTimes });
+  
+  // Invalidate cache when tabs are removed
+  notifyCacheInvalidation();
+});
+
+// Invalidate cache when new tabs are created
+browser.tabs.onCreated.addListener(async (tab) => {
+  notifyCacheInvalidation();
+});
+
+// Invalidate cache when tabs are updated (title/URL changes)
+browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  if (changeInfo.title || changeInfo.url) {
+    notifyCacheInvalidation();
+  }
 });
 
 // Handle browser action click and keyboard shortcut

@@ -8,7 +8,7 @@
     return;
   }
   window.emacsTabSwitcherLoaded = true;
-  
+
   // Add message listener immediately
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === 'toggleTabSwitcher') {
@@ -45,18 +45,18 @@ function createOverlay() {
     <input type="text" id="emacs-tab-switcher-search" placeholder="Switch to tab (fuzzy search)..." autocomplete="off">
     <div id="emacs-tab-switcher-list"></div>
   `;
-  
+
   document.body.appendChild(overlay);
-  
+
   const searchInput = document.getElementById('emacs-tab-switcher-search');
-  
+
   // Event listeners
   searchInput.addEventListener('input', (e) => {
     filterTabs(e.target.value);
   });
-  
+
   searchInput.addEventListener('keydown', handleKeydown);
-  
+
   // Close on outside click
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) {
@@ -68,7 +68,7 @@ function createOverlay() {
 function handleKeydown(e) {
   const tabList = document.getElementById('emacs-tab-switcher-list');
   const tabCount = tabList.children.length;
-  
+
   switch(e.key) {
     case 'ArrowDown':
     case 'Tab':
@@ -76,13 +76,13 @@ function handleKeydown(e) {
       selectedIndex = (selectedIndex + 1) % tabCount;
       renderTabs();
       break;
-      
+
     case 'ArrowUp':
       e.preventDefault();
       selectedIndex = (selectedIndex - 1 + tabCount) % tabCount;
       renderTabs();
       break;
-      
+
     case 'j':
       if (e.ctrlKey) {
         e.preventDefault();
@@ -90,7 +90,7 @@ function handleKeydown(e) {
         renderTabs();
       }
       break;
-      
+
     case 'k':
       if (e.ctrlKey) {
         e.preventDefault();
@@ -98,7 +98,14 @@ function handleKeydown(e) {
         renderTabs();
       }
       break;
-      
+
+    case 'g':
+      if (e.ctrlKey) {
+        e.preventDefault();
+        hideOverlay();
+      }
+      break;
+
     case 'Enter':
       e.preventDefault();
       if (filteredTabs[selectedIndex]) {
@@ -106,8 +113,9 @@ function handleKeydown(e) {
         switchToTab(tab.id);
       }
       break;
-      
+
     case 'Escape':
+      e.preventDefault();
       hideOverlay();
       break;
   }
@@ -115,16 +123,16 @@ function handleKeydown(e) {
 
 function highlightMatch(text, indices) {
   if (!indices || indices.length === 0) return escapeHtml(text);
-  
+
   let result = '';
   let lastIndex = 0;
-  
+
   for (const [start, end] of indices) {
     result += escapeHtml(text.substring(lastIndex, start));
     result += `<span class="emacs-highlight">${escapeHtml(text.substring(start, end + 1))}</span>`;
     lastIndex = end + 1;
   }
-  
+
   result += escapeHtml(text.substring(lastIndex));
   return result;
 }
@@ -138,7 +146,7 @@ function escapeHtml(text) {
 function renderTabs() {
   const tabList = document.getElementById('emacs-tab-switcher-list');
   tabList.innerHTML = '';
-  
+
   filteredTabs.forEach((item, index) => {
     const tab = item.item || item;
     const tabItem = document.createElement('div');
@@ -146,10 +154,10 @@ function renderTabs() {
     if (index === selectedIndex) {
       tabItem.classList.add('selected');
     }
-    
+
     let titleHtml = tab.title;
     let urlHtml = tab.url;
-    
+
     if (item.matches) {
       item.matches.forEach(match => {
         if (match.key === 'title') {
@@ -159,11 +167,11 @@ function renderTabs() {
         }
       });
     }
-    
-    const faviconHtml = tab.favIconUrl 
+
+    const faviconHtml = tab.favIconUrl
       ? `<img class="favicon" src="${tab.favIconUrl}" onerror="this.style.display='none'">`
       : '<div class="favicon"></div>';
-    
+
     tabItem.innerHTML = `
       ${faviconHtml}
       <div class="tab-info">
@@ -172,23 +180,29 @@ function renderTabs() {
       </div>
       <div class="tab-window">Window ${tab.windowNumber}</div>
     `;
-    
+
     tabItem.addEventListener('click', () => switchToTab(tab.id));
     tabList.appendChild(tabItem);
   });
-  
+
   // Scroll selected item into view
   const selected = tabList.children[selectedIndex];
   if (selected) {
     selected.scrollIntoView({ block: 'nearest' });
+  }
+
+  // Ensure input stays focused after rendering
+  const searchInput = document.getElementById('emacs-tab-switcher-search');
+  if (searchInput && document.activeElement !== searchInput) {
+    searchInput.focus();
   }
 }
 
 // Simple search fallback if Fuse.js isn't available
 function simpleSearch(tabs, query) {
   const lowerQuery = query.toLowerCase();
-  return tabs.filter(tab => 
-    tab.title.toLowerCase().includes(lowerQuery) || 
+  return tabs.filter(tab =>
+    tab.title.toLowerCase().includes(lowerQuery) ||
     tab.url.toLowerCase().includes(lowerQuery)
   ).map(tab => ({ item: tab }));
 }
@@ -221,21 +235,21 @@ async function switchToTab(tabId) {
 
 async function applySettings() {
   const result = await browser.storage.local.get('settings');
-  const settings = result.settings || { 
-    theme: 'light', 
+  const settings = result.settings || {
+    theme: 'light',
     placement: 'top-center',
     keybinding: 'Ctrl+Period',
     maxItems: 20
   };
-  
+
   document.documentElement.setAttribute('data-theme', settings.theme);
-  
+
   // Apply placement
   const overlay = document.getElementById('emacs-tab-switcher-overlay');
   if (overlay) {
     overlay.className = 'visible ' + settings.placement;
   }
-  
+
   return settings;
 }
 
@@ -250,19 +264,19 @@ window.toggleExistingTabSwitcher = function() {
 
 async function showOverlay() {
   if (isOverlayVisible) return;
-  
+
   createOverlay();
   const settings = await applySettings();
-  
+
   // Get tabs from background script
   const response = await browser.runtime.sendMessage({ action: 'getAllTabs' });
   allTabs = response.tabs;
   lastAccessTimes = response.lastAccessTimes;
-  
+
   // Apply max items limit
   const limitedTabs = allTabs.slice(0, settings.maxItems);
   filteredTabs = limitedTabs;
-  
+
   // Initialize Fuse.js for fuzzy search if available
   if (typeof Fuse !== 'undefined') {
     fuse = new Fuse(limitedTabs, {
@@ -275,17 +289,17 @@ async function showOverlay() {
   } else {
     fuse = null;
   }
-  
+
   selectedIndex = 0;
   renderTabs();
-  
+
   const overlay = document.getElementById('emacs-tab-switcher-overlay');
   const searchInput = document.getElementById('emacs-tab-switcher-search');
-  
+
   overlay.className = 'visible ' + settings.placement;
   searchInput.value = '';
   searchInput.focus();
-  
+
   isOverlayVisible = true;
 }
 
@@ -313,9 +327,16 @@ updateCachedSettings();
 
 // Global keyboard shortcut listener
 document.addEventListener('keydown', (e) => {
+  // Handle Escape key when overlay is visible
+  if (isOverlayVisible && e.key === 'Escape') {
+    e.preventDefault();
+    hideOverlay();
+    return;
+  }
+
   // Use cached settings to avoid async delay
   const settings = cachedSettings;
-  
+
   // Parse the keybinding
   const parts = settings.keybinding.split('+');
   const needsCtrl = parts.includes('Ctrl');
@@ -323,14 +344,14 @@ document.addEventListener('keydown', (e) => {
   const needsShift = parts.includes('Shift');
   const needsMeta = parts.includes('Meta');
   const keyPart = parts[parts.length - 1];
-  
+
   // Convert key names back to event.key values
   let targetKey = keyPart;
   if (keyPart === 'Period') targetKey = '.';
   else if (keyPart === 'Space') targetKey = ' ';
   else if (keyPart === 'Backtick') targetKey = '`';
   else if (keyPart === 'Semicolon') targetKey = ';';
-  
+
   // Check if current key combination matches
   const matches = (
     e.ctrlKey === needsCtrl &&
@@ -339,7 +360,7 @@ document.addEventListener('keydown', (e) => {
     e.metaKey === needsMeta &&
     e.key === targetKey
   );
-  
+
   if (matches) {
     e.preventDefault();
     if (isOverlayVisible) {

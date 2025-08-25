@@ -41,6 +41,15 @@ let cachedFuse = null;
 let cacheValid = false;
 let cacheUpdatePending = false;
 
+// Simple debounce helper
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
 // Create overlay HTML
 function createOverlay() {
   // Remove any existing overlay first
@@ -65,8 +74,9 @@ function createOverlay() {
   const closeBtn = document.getElementById('emacs-close-btn');
 
   // Event listeners
+  const debouncedFilter = debounce(filterTabs, 150);
   searchInput.addEventListener('input', (e) => {
-    filterTabs(e.target.value);
+    debouncedFilter(e.target.value);
   });
   
   // Close button listener
@@ -231,14 +241,13 @@ function renderTabs() {
 // Optimized rendering with batching for better performance
 function renderTabsOptimized() {
   const tabList = document.getElementById('emacs-tab-switcher-list');
-  
-  // Use DocumentFragment for efficient DOM manipulation
-  const fragment = document.createDocumentFragment();
+
   const batchSize = 10; // Render in batches to avoid blocking
-  
+
   function renderBatch(startIndex) {
+    const fragment = document.createDocumentFragment();
     const endIndex = Math.min(startIndex + batchSize, filteredTabs.length);
-    
+
     for (let index = startIndex; index < endIndex; index++) {
       const item = filteredTabs[index];
       const tab = item.item || item;
@@ -247,10 +256,10 @@ function renderTabsOptimized() {
       if (index === selectedIndex) {
         tabItem.classList.add('selected');
       }
-      
+
       let titleHtml = tab.title;
       let urlHtml = tab.url;
-      
+
       if (item.matches) {
         item.matches.forEach(match => {
           if (match.key === 'title') {
@@ -260,11 +269,11 @@ function renderTabsOptimized() {
           }
         });
       }
-      
-      const faviconHtml = tab.favIconUrl 
+
+      const faviconHtml = tab.favIconUrl
         ? `<img class="favicon" src="${tab.favIconUrl}" onerror="this.style.display='none'">`
         : '<div class="favicon"></div>';
-      
+
       tabItem.innerHTML = `
         ${faviconHtml}
         <div class="tab-info">
@@ -273,47 +282,33 @@ function renderTabsOptimized() {
         </div>
         <div class="tab-window">Window ${tab.windowNumber}</div>
       `;
-      
+
       tabItem.addEventListener('click', () => switchToTab(tab.id));
       fragment.appendChild(tabItem);
     }
-    
-    // If this is the first batch, clear and add immediately
+
     if (startIndex === 0) {
       tabList.innerHTML = '';
-      tabList.appendChild(fragment.cloneNode(true));
-      
-      // Scroll selected item into view
+    }
+    tabList.appendChild(fragment);
+
+    if (selectedIndex >= startIndex && selectedIndex < endIndex) {
       const selected = tabList.children[selectedIndex];
       if (selected) {
         selected.scrollIntoView({ block: 'nearest' });
       }
-      
-      // Clear fragment for next batch
-      while (fragment.firstChild) {
-        fragment.removeChild(fragment.firstChild);
-      }
-    } else {
-      // Append subsequent batches
-      tabList.appendChild(fragment.cloneNode(true));
-      while (fragment.firstChild) {
-        fragment.removeChild(fragment.firstChild);
-      }
     }
-    
-    // Schedule next batch
+
     if (endIndex < filteredTabs.length) {
       requestAnimationFrame(() => renderBatch(endIndex));
     } else {
-      // Ensure input stays focused after all batches complete
       const searchInput = document.getElementById('emacs-tab-switcher-search');
       if (searchInput && document.activeElement !== searchInput) {
         searchInput.focus();
       }
     }
   }
-  
-  // Start rendering from first batch
+
   if (filteredTabs.length > 0) {
     renderBatch(0);
   } else {
@@ -525,7 +520,11 @@ function scheduleProactiveUpdate() {
   setTimeout(() => {
     // Only update if no recent interaction (avoid interfering with active use)
     if (Date.now() - lastInteractionTime >= CACHE_REFRESH_DELAY && !isOverlayVisible) {
-      updateTabCache();
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => updateTabCache());
+      } else {
+        updateTabCache();
+      }
     }
   }, CACHE_REFRESH_DELAY);
 }

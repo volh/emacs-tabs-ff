@@ -14,6 +14,16 @@ async function notifyCacheInvalidation() {
   }
 }
 
+// Throttle invalidation messages to avoid spamming all tabs
+let invalidateTimer = null;
+function scheduleCacheInvalidation() {
+  if (invalidateTimer) return;
+  invalidateTimer = setTimeout(() => {
+    invalidateTimer = null;
+    notifyCacheInvalidation();
+  }, 100);
+}
+
 // Track tab access times for recency sorting
 browser.tabs.onActivated.addListener(async (activeInfo) => {
   const storage = await browser.storage.local.get('lastAccessTimes');
@@ -22,7 +32,7 @@ browser.tabs.onActivated.addListener(async (activeInfo) => {
   await browser.storage.local.set({ lastAccessTimes });
   
   // Invalidate cache when tab order changes
-  notifyCacheInvalidation();
+  scheduleCacheInvalidation();
 });
 
 // Clean up stored times when tabs are closed
@@ -33,18 +43,18 @@ browser.tabs.onRemoved.addListener(async (tabId) => {
   await browser.storage.local.set({ lastAccessTimes });
   
   // Invalidate cache when tabs are removed
-  notifyCacheInvalidation();
+  scheduleCacheInvalidation();
 });
 
 // Invalidate cache when new tabs are created
 browser.tabs.onCreated.addListener(async (tab) => {
-  notifyCacheInvalidation();
+  scheduleCacheInvalidation();
 });
 
 // Invalidate cache when tabs are updated (title/URL changes)
 browser.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.title || changeInfo.url) {
-    notifyCacheInvalidation();
+    scheduleCacheInvalidation();
   }
 });
 
